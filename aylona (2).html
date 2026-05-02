@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AYLONA — Event Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@200;300;400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --cream:#f5f2ed;
+  --ink:#18180f;
+  --warm-gray:#b5b0a8;
+  --gold:#b8945a;
+  --gold-light:#d4ac72;
+  --line:rgba(24,24,15,0.12);
+  --white:#fdfcfa;
+}
+
+html{scroll-behavior:smooth;font-size:16px}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:'Montserrat',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#cursor{
+  width:8px;height:8px;
+  background:var(--ink);
+  border-radius:50%;
+  position:fixed;
+  top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s,background 0.2s,width 0.25s,height 0.25s;
+}
+#cursor-ring{
+  width:36px;height:36px;
+  border:1px solid var(--ink);
+  border-radius:50%;
+  position:fixed;
+  top:0;left:0;
+  pointer-events:none;
+  z-index:9998;
+  transform:translate(-50%,-50%);
+  transition:transform 0.35s cubic-bezier(.16,1,.3,1),width 0.3s,height 0.3s,border-color 0.3s,opacity 0.3s;
+  opacity:0.5;
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring{
+  width:56px;height:56px;
+  border-color:var(--gold);
+  opacity:0.9;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:500;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:2.2rem 4rem;
+  transition:background 0.4s,padding 0.4s,backdrop-filter 0.4s;
+}
+nav.scrolled{
+  background:rgba(245,242,237,0.88);
+  backdrop-filter:blur(12px);
+  padding:1.4rem 4rem;
+  border-bottom:1px solid var(--line);
+}
+.logo{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:1.5rem;
+  letter-spacing:0.45em;
+  text-transform:uppercase;
+  color:var(--ink);
+  text-decoration:none;
+}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;gap:2.8rem;list-style:none;align-items:center}
+.nav-links a{
+  font-size:0.62rem;
+  letter-spacing:0.22em;
+  text-transform:uppercase;
+  color:var(--warm-gray);
+  text-decoration:none;
+  position:relative;
+  transition:color 0.25s;
+}
+.nav-links a::after{
+  content:'';
+  position:absolute;bottom:-4px;left:0;
+  width:0;height:1px;
+  background:var(--gold);
+  transition:width 0.3s ease;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after,.nav-links a.active::after{width:100%}
+.nav-links a.active{color:var(--ink)}
+
+/* HAMBURGER */
+.hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:none;padding:4px}
+.hamburger span{display:block;width:22px;height:1px;background:var(--ink);transition:all 0.3s}
+.hamburger.open span:nth-child(1){transform:rotate(45deg) translate(4px,4px)}
+.hamburger.open span:nth-child(2){opacity:0}
+.hamburger.open span:nth-child(3){transform:rotate(-45deg) translate(4px,-4px)}
+
+/* MOBILE NAV */
+.mobile-nav{
+  display:none;
+  position:fixed;inset:0;
+  background:var(--cream);
+  z-index:490;
+  flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:3rem;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 0.4s;
+}
+.mobile-nav.open{opacity:1;pointer-events:all}
+.mobile-nav a{
+  font-family:'Cormorant Garamond',serif;
+  font-size:3rem;
+  font-weight:300;
+  letter-spacing:0.1em;
+  color:var(--ink);
+  text-decoration:none;
+  transition:color 0.2s;
+}
+.mobile-nav a:hover{color:var(--gold)}
+
+/* HERO */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+  overflow:hidden;
+  padding:0 4rem;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 70% at 80% 50%, rgba(184,148,90,0.06) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(184,148,90,0.04) 0%, transparent 60%);
+}
+.hero-grid-line{
+  position:absolute;
+  top:0;bottom:0;
+  width:1px;background:var(--line);
+}
+.hero-grid-line:nth-child(1){left:25%}
+.hero-grid-line:nth-child(2){left:50%}
+.hero-grid-line:nth-child(3){left:75%}
+
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;
+  max-width:820px;
+}
+.hero-eyebrow{
+  font-size:0.6rem;
+  letter-spacing:0.35em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:2rem;
+  opacity:0;
+  animation:fadeUp 0.8s ease 0.3s both;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:clamp(3.5rem,7vw,7rem);
+  line-height:1;
+  letter-spacing:0.02em;
+  color:var(--ink);
+  margin-bottom:1.5rem;
+  opacity:0;
+  animation:fadeUp 0.9s ease 0.5s both;
+}
+.hero-title em{
+  font-style:italic;
+  color:var(--warm-gray);
+  display:block;
+}
+.hero-sub{
+  font-size:0.72rem;
+  letter-spacing:0.18em;
+  text-transform:uppercase;
+  color:var(--warm-gray);
+  margin-bottom:3.5rem;
+  opacity:0;
+  animation:fadeUp 0.9s ease 0.7s both;
+}
+.hero-cta-row{
+  display:flex;align-items:center;justify-content:center;gap:1.5rem;
+  opacity:0;
+  animation:fadeUp 0.9s ease 0.9s both;
+}
+.btn-primary{
+  background:var(--ink);
+  color:var(--cream);
+  border:none;
+  padding:1.1rem 2.8rem;
+  font-family:'Montserrat',sans-serif;
+  font-weight:300;
+  font-size:0.62rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  text-decoration:none;
+  cursor:none;
+  position:relative;
+  overflow:hidden;
+  transition:color 0.35s;
+  display:inline-block;
+}
+.btn-primary::after{
+  content:'';
+  position:absolute;inset:0;
+  background:var(--gold);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s ease;
+}
+.btn-primary:hover::after{transform:scaleX(1)}
+.btn-primary span{position:relative;z-index:1}
+
+.btn-ghost{
+  background:transparent;
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:1.1rem 2.8rem;
+  font-family:'Montserrat',sans-serif;
+  font-weight:300;
+  font-size:0.62rem;
+  letter-spacing:0.25em;
+  text-transform:uppercase;
+  text-decoration:none;
+  cursor:none;
+  display:inline-block;
+  transition:border-color 0.3s,color 0.3s;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.hero-scroll{
+  position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:0.6rem;
+  opacity:0;animation:fadeUp 1s ease 1.2s both;
+}
+.hero-scroll span{
+  font-size:0.55rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--warm-gray);
+}
+.scroll-line{
+  width:1px;height:48px;
+  background:linear-gradient(to bottom,var(--gold),transparent);
+  animation:scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{
+  0%,100%{transform:scaleY(1);opacity:1}
+  50%{transform:scaleY(0.5);opacity:0.4}
+}
+
+/* SECTION COMMON */
+section{padding:8rem 4rem}
+.section-tag{
+  font-size:0.58rem;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:1rem;
+}
+.section-title{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:clamp(2.2rem,4vw,3.5rem);
+  line-height:1.1;
+  color:var(--ink);
+}
+.section-title em{font-style:italic;color:var(--warm-gray)}
+
+/* ABOUT */
+#about{
+  background:var(--white);
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+}
+.about-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1.2fr;gap:8rem;align-items:center;
+}
+.about-left{}
+.about-right{}
+.about-body{
+  font-size:0.9rem;
+  line-height:2;
+  color:var(--warm-gray);
+  margin-top:2rem;
+  max-width:48ch;
+}
+.about-body strong{color:var(--ink);font-weight:400}
+.about-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  margin-top:4rem;
+  border:1px solid var(--line);
+}
+.stat-box{
+  padding:2rem 1.5rem;
+  text-align:center;
+  border-right:1px solid var(--line);
+  transition:background 0.3s;
+}
+.stat-box:last-child{border-right:none}
+.stat-box:hover{background:var(--cream)}
+.stat-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2.8rem;
+  font-weight:300;
+  color:var(--ink);
+  display:block;
+  line-height:1;
+}
+.stat-label{
+  font-size:0.58rem;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--warm-gray);
+  margin-top:0.5rem;
+  display:block;
+}
+
+.about-visual{
+  position:relative;
+}
+.about-img-frame{
+  width:100%;
+  aspect-ratio:4/5;
+  background:var(--cream);
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+}
+.about-img-frame::before{
+  content:'AYLONA';
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;
+  font-weight:300;
+  letter-spacing:0.5em;
+  color:rgba(24,24,15,0.06);
+  white-space:nowrap;
+}
+.about-img-placeholder{
+  width:100%;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1rem;
+  position:relative;z-index:1;
+}
+.about-img-placeholder p{
+  font-size:0.62rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);
+}
+.upload-btn{
+  background:none;border:1px solid var(--line);
+  padding:0.7rem 1.5rem;
+  font-family:'Montserrat',sans-serif;font-weight:300;
+  font-size:0.6rem;letter-spacing:0.2em;text-transform:uppercase;
+  color:var(--warm-gray);cursor:none;
+  transition:border-color 0.3s,color 0.3s;
+}
+.upload-btn:hover{border-color:var(--gold);color:var(--gold)}
+.about-accent{
+  position:absolute;
+  bottom:-2rem;right:-2rem;
+  width:120px;height:120px;
+  border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;
+  background:var(--cream);
+}
+.about-accent span{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.75rem;
+  letter-spacing:0.2em;
+  color:var(--gold);
+  text-transform:uppercase;
+  writing-mode:vertical-rl;
+  text-orientation:mixed;
+  transform:rotate(180deg);
+}
+
+/* SERVICES STRIP */
+#services-strip{
+  padding:5rem 4rem;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.strip-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  border:1px solid var(--line);
+}
+.service-card{
+  padding:3rem 2rem;
+  border-right:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+  transition:background 0.35s;
+  cursor:none;
+}
+.service-card:last-child{border-right:none}
+.service-card::before{
+  content:'';
+  position:absolute;bottom:0;left:0;right:0;
+  height:0;
+  background:var(--gold);
+  opacity:0.06;
+  transition:height 0.4s ease;
+}
+.service-card:hover::before{height:100%}
+.service-card:hover{background:var(--white)}
+.service-num{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.85rem;
+  color:var(--gold);
+  display:block;
+  margin-bottom:1.5rem;
+}
+.service-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.4rem;
+  font-weight:300;
+  color:var(--ink);
+  display:block;
+  margin-bottom:0.8rem;
+}
+.service-desc{
+  font-size:0.7rem;
+  line-height:1.8;
+  color:var(--warm-gray);
+  letter-spacing:0.04em;
+}
+
+/* GALLERY */
+#gallery{background:var(--cream)}
+.gallery-header{
+  max-width:1200px;margin:0 auto 4rem;
+  display:flex;align-items:flex-end;justify-content:space-between;
+}
+.gallery-filter{
+  display:flex;gap:0.5rem;
+}
+.filter-btn{
+  background:none;border:1px solid var(--line);
+  padding:0.5rem 1.2rem;
+  font-family:'Montserrat',sans-serif;font-weight:300;
+  font-size:0.6rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--warm-gray);cursor:none;
+  transition:all 0.25s;
+}
+.filter-btn.active,.filter-btn:hover{
+  background:var(--ink);color:var(--cream);border-color:var(--ink);
+}
+
+.gallery-grid{
+  max-width:1200px;margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  grid-auto-rows:60px;
+  gap:8px;
+}
+.gallery-item{
+  background:var(--white);
+  border:1px solid var(--line);
+  position:relative;
+  overflow:hidden;
+  cursor:none;
+  transition:transform 0.4s ease,box-shadow 0.4s ease;
+}
+.gallery-item:hover{transform:scale(1.01);z-index:2}
+.gallery-item:hover .gallery-overlay{opacity:1}
+
+/* Layout spans */
+.gi-1{grid-column:span 5;grid-row:span 5}
+.gi-2{grid-column:span 4;grid-row:span 3}
+.gi-3{grid-column:span 3;grid-row:span 3}
+.gi-4{grid-column:span 4;grid-row:span 4}
+.gi-5{grid-column:span 5;grid-row:span 4}
+.gi-6{grid-column:span 3;grid-row:span 3}
+.gi-7{grid-column:span 4;grid-row:span 3}
+.gi-8{grid-column:span 5;grid-row:span 3}
+
+.gallery-placeholder{
+  width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;
+  flex-direction:column;gap:0.5rem;
+  background:linear-gradient(135deg,var(--cream) 0%,var(--white) 100%);
+}
+.gallery-placeholder-text{
+  font-size:0.55rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--warm-gray);
+  opacity:0.7;
+}
+.gallery-glyph{
+  font-family:'Cormorant Garamond',serif;
+  font-size:2rem;
+  color:rgba(184,148,90,0.2);
+}
+/* Alternate tinted placeholders */
+.gallery-item:nth-child(2) .gallery-placeholder{background:linear-gradient(135deg,#ede8df 0%,#f0ece5 100%)}
+.gallery-item:nth-child(3) .gallery-placeholder{background:linear-gradient(135deg,#e8e4dd 0%,#ede9e2 100%)}
+.gallery-item:nth-child(4) .gallery-placeholder{background:linear-gradient(135deg,#ebe6de 0%,#f2ede6 100%)}
+.gallery-item:nth-child(5) .gallery-placeholder{background:linear-gradient(135deg,#e5e1da 0%,#ece8e1 100%)}
+.gallery-item:nth-child(6) .gallery-placeholder{background:linear-gradient(135deg,#ede9e2 0%,#f5f1ea 100%)}
+.gallery-item:nth-child(7) .gallery-placeholder{background:linear-gradient(135deg,#e8e3dc 0%,#eee9e2 100%)}
+.gallery-item:nth-child(8) .gallery-placeholder{background:linear-gradient(135deg,#eae5de 0%,#f0ece5 100%)}
+
+.gallery-overlay{
+  position:absolute;inset:0;
+  background:rgba(24,24,15,0.7);
+  opacity:0;
+  transition:opacity 0.35s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0.4rem;
+  padding:1.5rem;
+}
+.gallery-overlay-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.1rem;font-weight:300;
+  color:var(--cream);letter-spacing:0.08em;
+  text-align:center;
+}
+.gallery-overlay-tag{
+  font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold-light);
+}
+
+/* LIGHTBOX */
+#lightbox{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(18,18,12,0.95);
+  z-index:800;
+  align-items:center;justify-content:center;
+}
+#lightbox.open{display:flex}
+.lightbox-inner{
+  max-width:700px;width:90%;
+  text-align:center;
+  position:relative;
+}
+.lightbox-close{
+  position:absolute;top:-3rem;right:0;
+  background:none;border:none;
+  color:var(--cream);cursor:none;
+  font-size:0.65rem;letter-spacing:0.25em;text-transform:uppercase;
+  opacity:0.7;
+  transition:opacity 0.2s;
+}
+.lightbox-close:hover{opacity:1}
+.lightbox-img{
+  width:100%;aspect-ratio:4/3;
+  background:rgba(245,242,237,0.05);
+  border:1px solid rgba(245,242,237,0.1);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:1.5rem;
+}
+.lightbox-img span{
+  font-family:'Cormorant Garamond',serif;
+  font-size:5rem;font-weight:300;
+  color:rgba(245,242,237,0.08);
+  letter-spacing:0.4em;
+}
+.lightbox-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:1.8rem;font-weight:300;
+  color:var(--cream);letter-spacing:0.08em;
+  margin-bottom:0.4rem;
+}
+.lightbox-cat{
+  font-size:0.6rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--gold);
+}
+
+/* CONTACT */
+#contact{
+  background:var(--ink);
+  border-top:1px solid rgba(245,242,237,0.1);
+}
+#contact .section-tag{color:var(--gold)}
+#contact .section-title{color:var(--cream)}
+#contact .section-title em{color:rgba(245,242,237,0.35)}
+
+.contact-inner{
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1.1fr;gap:8rem;align-items:start;
+}
+.contact-left{}
+.contact-intro{
+  font-size:0.8rem;line-height:2;
+  color:rgba(245,242,237,0.5);
+  margin-top:2rem;max-width:38ch;
+}
+.contact-details-dark{
+  margin-top:3.5rem;
+  display:flex;flex-direction:column;gap:1.2rem;
+}
+.cd-row{
+  display:flex;align-items:center;gap:1.2rem;
+}
+.cd-label{
+  font-size:0.58rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:rgba(245,242,237,0.3);
+  width:60px;flex-shrink:0;
+}
+.cd-value{
+  font-size:0.78rem;letter-spacing:0.06em;
+  color:rgba(245,242,237,0.7);
+  text-decoration:none;
+  transition:color 0.2s;
+}
+.cd-value:hover{color:var(--gold)}
+
+.contact-right{}
+.c-field{position:relative;margin-bottom:2.5rem}
+.c-field label{
+  display:block;
+  font-size:0.58rem;letter-spacing:0.22em;text-transform:uppercase;
+  color:rgba(245,242,237,0.35);
+  margin-bottom:0.7rem;
+}
+.c-field input,.c-field select,.c-field textarea{
+  width:100%;background:transparent;
+  border:none;border-bottom:1px solid rgba(245,242,237,0.12);
+  padding:0.6rem 0;
+  font-family:'Montserrat',sans-serif;font-weight:300;
+  font-size:0.85rem;
+  color:rgba(245,242,237,0.85);
+  outline:none;
+  transition:border-color 0.3s;
+  -webkit-appearance:none;appearance:none;
+  border-radius:0;
+}
+.c-field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23b8945a'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 0 center;
+  padding-right:1.5rem;cursor:none;
+}
+.c-field select option{background:#1e1e15;color:var(--cream)}
+.c-field textarea{resize:none;height:90px;line-height:1.8}
+.c-field input:focus,.c-field select:focus,.c-field textarea:focus{
+  border-bottom-color:var(--gold);
+}
+.c-field input::placeholder,.c-field textarea::placeholder{
+  color:rgba(245,242,237,0.15);
+  font-style:italic;
+  font-family:'Cormorant Garamond',serif;
+}
+.c-underline{
+  position:absolute;bottom:0;left:0;
+  height:1px;width:0;
+  background:var(--gold);
+  transition:width 0.4s ease;
+}
+.c-field input:focus~.c-underline,
+.c-field select:focus~.c-underline,
+.c-field textarea:focus~.c-underline{width:100%}
+
+.c-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 2rem}
+
+.c-submit-row{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:1rem;padding-top:2rem;
+  border-top:1px solid rgba(245,242,237,0.08);
+}
+.c-note{
+  font-size:0.6rem;letter-spacing:0.06em;
+  color:rgba(245,242,237,0.25);max-width:22ch;line-height:1.7;
+}
+.c-submit-btn{
+  background:var(--gold);border:none;
+  padding:1.1rem 2.8rem;
+  font-family:'Montserrat',sans-serif;font-weight:300;
+  font-size:0.62rem;letter-spacing:0.25em;text-transform:uppercase;
+  color:var(--ink);cursor:none;
+  position:relative;overflow:hidden;
+  transition:color 0.3s;
+}
+.c-submit-btn::after{
+  content:'';position:absolute;inset:0;
+  background:var(--cream);
+  transform:scaleX(0);transform-origin:left;
+  transition:transform 0.4s ease;
+}
+.c-submit-btn:hover::after{transform:scaleX(1)}
+.c-submit-btn span{position:relative;z-index:1}
+
+/* SUCCESS */
+.c-success{
+  display:none;
+  text-align:center;padding:4rem 0;
+}
+.c-success-icon{
+  font-family:'Cormorant Garamond',serif;
+  font-size:4rem;color:var(--gold);
+  display:block;margin-bottom:1.5rem;
+}
+.c-success h3{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;font-size:2rem;
+  color:var(--cream);margin-bottom:0.8rem;
+}
+.c-success p{
+  font-size:0.75rem;letter-spacing:0.08em;
+  color:rgba(245,242,237,0.4);
+}
+
+/* FOOTER */
+footer{
+  background:var(--ink);
+  border-top:1px solid rgba(245,242,237,0.06);
+  padding:2rem 4rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+footer p{
+  font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(245,242,237,0.2);
+}
+.footer-links{display:flex;gap:2rem}
+.footer-links a{
+  font-size:0.58rem;letter-spacing:0.18em;text-transform:uppercase;
+  color:rgba(245,242,237,0.35);text-decoration:none;
+  transition:color 0.2s;
+}
+.footer-links a:hover{color:var(--gold)}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px)}
+  to{opacity:1;transform:translateY(0)}
+}
+.reveal{
+  opacity:0;transform:translateY(30px);
+  transition:opacity 0.8s ease,transform 0.8s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:1.5rem 1.5rem}
+  nav.scrolled{padding:1.2rem 1.5rem}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .mobile-nav{display:flex}
+  section{padding:6rem 1.5rem}
+  #hero{padding:0 1.5rem}
+  .hero-grid-line{display:none}
+  .about-inner,.contact-inner{grid-template-columns:1fr;gap:4rem}
+  .strip-inner{grid-template-columns:1fr 1fr}
+  .service-card:nth-child(2){border-right:none}
+  .service-card:nth-child(3){border-right:1px solid var(--line)}
+  .gallery-grid{grid-template-columns:repeat(6,1fr)}
+  .gi-1{grid-column:span 6;grid-row:span 4}
+  .gi-2{grid-column:span 3;grid-row:span 3}
+  .gi-3{grid-column:span 3;grid-row:span 3}
+  .gi-4{grid-column:span 4;grid-row:span 3}
+  .gi-5{grid-column:span 2;grid-row:span 3}
+  .gi-6{grid-column:span 2;grid-row:span 3}
+  .gi-7{grid-column:span 4;grid-row:span 3}
+  .gi-8{grid-column:span 6;grid-row:span 3}
+  .gallery-header{flex-direction:column;align-items:flex-start;gap:1.5rem}
+  .c-grid{grid-template-columns:1fr}
+  footer{flex-direction:column;gap:1.2rem;padding:1.5rem;text-align:center}
+  .about-accent{display:none}
+  #cursor,#cursor-ring{display:none}
+  body{cursor:auto}
+  a,button{cursor:pointer}
+}
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">Aylon<span>a</span></a>
+  <ul class="nav-links">
+    <li><a href="#about" class="nav-link">About</a></li>
+    <li><a href="#gallery" class="nav-link">Gallery</a></li>
+    <li><a href="#contact" class="nav-link">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#about" class="mob-link">About</a>
+  <a href="#gallery" class="mob-link">Gallery</a>
+  <a href="#contact" class="mob-link">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-grid-line"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Event Design Studio</p>
+    <h1 class="hero-title">
+      Crafting moments<br><em>worth remembering</em>
+    </h1>
+    <p class="hero-sub">Weddings &nbsp;·&nbsp; Corporate &nbsp;·&nbsp; Social Events</p>
+    <div class="hero-cta-row">
+      <a href="#gallery" class="btn-primary"><span>View Our Work</span></a>
+      <a href="#contact" class="btn-ghost">Start a Project</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SERVICES STRIP -->
+<div id="services-strip">
+  <div class="strip-inner">
+    <div class="service-card">
+      <span class="service-num">01</span>
+      <span class="service-name">Weddings</span>
+      <p class="service-desc">Intimate ceremonies and grand receptions designed with meticulous attention to every detail.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-num">02</span>
+      <span class="service-name">Corporate</span>
+      <p class="service-desc">Brand activations, galas, and conferences that leave a lasting impression on every guest.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-num">03</span>
+      <span class="service-name">Social Events</span>
+      <p class="service-desc">Milestone celebrations, private dinners, and bespoke gatherings crafted just for you.</p>
+    </div>
+    <div class="service-card">
+      <span class="service-num">04</span>
+      <span class="service-name">Full Design</span>
+      <p class="service-desc">End-to-end creative direction — concept, styling, florals, lighting, and production.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div class="about-left reveal">
+      <p class="section-tag">About Aylona</p>
+      <h2 class="section-title">Design is how<br>we <em>tell your story</em></h2>
+      <p class="about-body">
+        Aylona is a boutique event design studio built on the belief that every gathering deserves to feel <strong>extraordinary</strong>. We blend editorial aesthetics with flawless execution — transforming venues into immersive worlds that reflect who you are.<br><br>
+        From the first mood board to the final farewell, we are with you at every step.
+      </p>
+      <div class="about-stats">
+        <div class="stat-box">
+          <span class="stat-num">200+</span>
+          <span class="stat-label">Events Designed</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">8</span>
+          <span class="stat-label">Years Experience</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">15</span>
+          <span class="stat-label">Countries</span>
+        </div>
+      </div>
+    </div>
+    <div class="about-right reveal">
+      <div class="about-visual">
+        <div class="about-img-frame">
+          <div class="about-img-placeholder">
+            <p>Your photo here</p>
+            <button class="upload-btn">Add Image</button>
+          </div>
+        </div>
+        <div class="about-accent">
+          <span>Est. 2016</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <p class="section-tag">Portfolio</p>
+      <h2 class="section-title">Selected <em>Work</em></h2>
+    </div>
+    <div class="gallery-filter">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="wedding">Weddings</button>
+      <button class="filter-btn" data-filter="corporate">Corporate</button>
+      <button class="filter-btn" data-filter="social">Social</button>
+    </div>
+  </div>
+
+  <div class="gallery-grid" id="gallery-grid">
+    <div class="gallery-item gi-1" data-cat="wedding" data-title="The Laurent Wedding" data-tag="Wedding · Paris">
+      <div class="gallery-placeholder"><span class="gallery-glyph">✦</span><span class="gallery-placeholder-text">Wedding</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">The Laurent Wedding</span><span class="gallery-overlay-tag">Wedding · Paris</span></div>
+    </div>
+    <div class="gallery-item gi-2" data-cat="corporate" data-title="Maison Brand Gala" data-tag="Corporate · New York">
+      <div class="gallery-placeholder"><span class="gallery-glyph">◈</span><span class="gallery-placeholder-text">Corporate</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Maison Brand Gala</span><span class="gallery-overlay-tag">Corporate · New York</span></div>
+    </div>
+    <div class="gallery-item gi-3" data-cat="social" data-title="Midsummer Dinner" data-tag="Social · Tuscany">
+      <div class="gallery-placeholder"><span class="gallery-glyph">◇</span><span class="gallery-placeholder-text">Social</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Midsummer Dinner</span><span class="gallery-overlay-tag">Social · Tuscany</span></div>
+    </div>
+    <div class="gallery-item gi-4" data-cat="wedding" data-title="The Whitfield Estate" data-tag="Wedding · London">
+      <div class="gallery-placeholder"><span class="gallery-glyph">✦</span><span class="gallery-placeholder-text">Wedding</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">The Whitfield Estate</span><span class="gallery-overlay-tag">Wedding · London</span></div>
+    </div>
+    <div class="gallery-item gi-5" data-cat="corporate" data-title="Summit Annual Conference" data-tag="Corporate · Dubai">
+      <div class="gallery-placeholder"><span class="gallery-glyph">◈</span><span class="gallery-placeholder-text">Corporate</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Summit Annual Conference</span><span class="gallery-overlay-tag">Corporate · Dubai</span></div>
+    </div>
+    <div class="gallery-item gi-6" data-cat="social" data-title="Garden Birthday" data-tag="Social · Côte d'Azur">
+      <div class="gallery-placeholder"><span class="gallery-glyph">◇</span><span class="gallery-placeholder-text">Social</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Garden Birthday</span><span class="gallery-overlay-tag">Social · Côte d'Azur</span></div>
+    </div>
+    <div class="gallery-item gi-7" data-cat="wedding" data-title="Villa Serafina Wedding" data-tag="Wedding · Amalfi">
+      <div class="gallery-placeholder"><span class="gallery-glyph">✦</span><span class="gallery-placeholder-text">Wedding</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Villa Serafina Wedding</span><span class="gallery-overlay-tag">Wedding · Amalfi</span></div>
+    </div>
+    <div class="gallery-item gi-8" data-cat="corporate" data-title="Le Grand Product Launch" data-tag="Corporate · Paris">
+      <div class="gallery-placeholder"><span class="gallery-glyph">◈</span><span class="gallery-placeholder-text">Corporate</span></div>
+      <div class="gallery-overlay"><span class="gallery-overlay-title">Le Grand Product Launch</span><span class="gallery-overlay-tag">Corporate · Paris</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lightbox-close">✕ &nbsp;Close</button>
+    <div class="lightbox-img"><span id="lb-glyph">✦</span></div>
+    <h3 class="lightbox-title" id="lb-title"></h3>
+    <p class="lightbox-cat" id="lb-cat"></p>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-left reveal">
+      <p class="section-tag">Get In Touch</p>
+      <h2 class="section-title">Let's create<br>something <em>beautiful</em></h2>
+      <p class="contact-intro">Tell us about your vision and we'll bring it to life. Every great event begins with a single conversation.</p>
+      <div class="contact-details-dark">
+        <div class="cd-row">
+          <span class="cd-label">Email</span>
+          <a href="mailto:aylonahalperin@gmail.com" class="cd-value">aylonahalperin@gmail.com</a>
+        </div>
+        <div class="cd-row">
+          <span class="cd-label">Phone</span>
+          <a href="tel:+972528730343" class="cd-value">052-873-0343</a>
+        </div>
+        <div class="cd-row">
+          <span class="cd-label">Based</span>
+          <span class="cd-value">Israel &amp; Worldwide</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="contact-right reveal">
+      <form id="contact-form" onsubmit="handleSubmit(event)">
+        <div class="c-grid">
+          <div class="c-field">
+            <label>First Name</label>
+            <input type="text" placeholder="Jane" required/>
+            <span class="c-underline"></span>
+          </div>
+          <div class="c-field">
+            <label>Last Name</label>
+            <input type="text" placeholder="Doe" required/>
+            <span class="c-underline"></span>
+          </div>
+        </div>
+        <div class="c-field">
+          <label>Email Address</label>
+          <input type="email" placeholder="jane@example.com" required/>
+          <span class="c-underline"></span>
+        </div>
+        <div class="c-grid">
+          <div class="c-field">
+            <label>Event Type</label>
+            <select required>
+              <option value="" disabled selected></option>
+              <option>Wedding</option>
+              <option>Corporate</option>
+              <option>Social Gala</option>
+              <option>Private Celebration</option>
+              <option>Other</option>
+            </select>
+            <span class="c-underline"></span>
+          </div>
+          <div class="c-field">
+            <label>Event Date</label>
+            <input type="text" placeholder="mm / yyyy"/>
+            <span class="c-underline"></span>
+          </div>
+        </div>
+        <div class="c-field">
+          <label>Tell Us Your Vision</label>
+          <textarea placeholder="Describe the mood, setting, or any inspiration…"></textarea>
+          <span class="c-underline"></span>
+        </div>
+        <div class="c-submit-row">
+          <p class="c-note">Your details are kept private and never shared.</p>
+          <button type="submit" class="c-submit-btn"><span>Send Inquiry →</span></button>
+        </div>
+      </form>
+      <div class="c-success" id="c-success">
+        <span class="c-success-icon">✦</span>
+        <h3>Thank you for reaching out.</h3>
+        <p>We'll be in touch within 48 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>&copy; 2026 Aylona Event Design</p>
+  <div class="footer-links">
+    <a href="https://instagram.com" target="_blank">Instagram</a>
+    <a href="#">Pinterest</a>
+    <a href="#">LinkedIn</a>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+});
+function animRing(){
+  rx+=(mx-rx)*0.12;
+  ry+=(my-ry)*0.12;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// NAV SCROLL
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>60);
+  updateActiveLink();
+});
+
+// ACTIVE LINK
+function updateActiveLink(){
+  const secs=['about','gallery','contact'];
+  let current='';
+  secs.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&window.scrollY>=el.offsetTop-200) current=id;
+  });
+  document.querySelectorAll('.nav-link').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+current);
+  });
+}
+
+// HAMBURGER
+const ham=document.getElementById('hamburger');
+const mobileNav=document.getElementById('mobile-nav');
+ham.addEventListener('click',()=>{
+  ham.classList.toggle('open');
+  mobileNav.classList.toggle('open');
+});
+document.querySelectorAll('.mob-link').forEach(a=>{
+  a.addEventListener('click',()=>{
+    ham.classList.remove('open');
+    mobileNav.classList.remove('open');
+  });
+});
+
+// SMOOTH SCROLL
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const t=document.querySelector(a.getAttribute('href'));
+    if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth'})}
+  });
+});
+
+// REVEAL ON SCROLL
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('visible')}
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// GALLERY FILTER
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    document.querySelectorAll('.gallery-item').forEach(item=>{
+      const show=f==='all'||item.dataset.cat===f;
+      item.style.opacity=show?'1':'0.15';
+      item.style.pointerEvents=show?'auto':'none';
+      item.style.transition='opacity 0.35s ease';
+    });
+  });
+});
+
+// LIGHTBOX
+const lightbox=document.getElementById('lightbox');
+const lbTitle=document.getElementById('lb-title');
+const lbCat=document.getElementById('lb-cat');
+const lbGlyph=document.getElementById('lb-glyph');
+const glyphs={'wedding':'✦','corporate':'◈','social':'◇'};
+document.querySelectorAll('.gallery-item').forEach(item=>{
+  item.addEventListener('click',()=>{
+    lbTitle.textContent=item.dataset.title;
+    lbCat.textContent=item.dataset.tag;
+    lbGlyph.textContent=glyphs[item.dataset.cat]||'✦';
+    lightbox.classList.add('open');
+    document.body.style.overflow='hidden';
+  });
+});
+document.getElementById('lightbox-close').addEventListener('click',closeLB);
+lightbox.addEventListener('click',e=>{if(e.target===lightbox)closeLB()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLB()});
+function closeLB(){lightbox.classList.remove('open');document.body.style.overflow=''}
+
+// CONTACT SUBMIT
+function handleSubmit(e){
+  e.preventDefault();
+  document.getElementById('contact-form').style.display='none';
+  const s=document.getElementById('c-success');
+  s.style.display='block';
+  s.style.animation='fadeUp 0.6s ease both';
+}
+</script>
+</body>
+</html>
